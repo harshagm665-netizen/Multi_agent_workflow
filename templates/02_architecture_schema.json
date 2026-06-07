@@ -1,0 +1,59 @@
+{
+  "$id": "nexus-phase-02-architecture-v1.0",
+  "type": "object",
+  "required": ["tech_stack", "architecture_pattern", "data_model", "api_design", "scalability", "third_party_services"],
+  "properties": {
+    "tech_stack": {
+      "type": "object",
+      "required": ["frontend", "styling", "backend", "api_style", "database", "auth", "hosting"],
+      "properties": {
+        "frontend": { "type": "object", "required": ["choice", "justification", "alternative", "risk"], "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200}, "alternative": {"type":"string","maxLength":100}, "risk": {"type":"string","maxLength":150} }},
+        "styling": { "type": "object", "required": ["choice", "justification"], "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200} }},
+        "backend": { "type": "object", "required": ["choice", "justification", "alternative", "risk"], "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200}, "alternative": {"type":"string","maxLength":100}, "risk": {"type":"string","maxLength":150} }},
+        "api_style": { "type": "string", "enum": ["REST", "GraphQL", "gRPC", "tRPC", "hybrid"] },
+        "database": { "type": "object", "required": ["choice", "justification"], "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200} }},
+        "auth": { "type": "object", "required": ["choice", "justification"], "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200} }},
+        "hosting": { "type": "object", "required": ["choice", "justification"], "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200} }},
+        "state_management": { "type": "object", "properties": { "choice": {"type":"string","maxLength":60}, "justification": {"type":"string","maxLength":200} }}
+      }
+    },
+    "architecture_pattern": {
+      "type": "object",
+      "required": ["pattern", "justification", "diagram"],
+      "properties": {
+        "pattern": { "type": "string", "enum": ["monolith", "modular_monolith", "microservices", "serverless", "hybrid"] },
+        "justification": { "type": "string", "maxLength": 300 },
+        "diagram": { "type": "string", "description": "ASCII architecture diagram" }
+      }
+    },
+    "data_model": {
+      "type": "object",
+      "required": ["entities", "relationships"],
+      "properties": {
+        "entities": { "type": "array", "minItems": 2, "items": { "type": "object", "required": ["name", "fields"], "properties": { "name": {"type":"string","maxLength":40}, "fields": { "type": "array", "items": { "type": "object", "required": ["name", "type"], "properties": { "name": {"type":"string"}, "type": {"type":"string"}, "constraints": {"type":"string"} }}}}}},
+        "relationships": { "type": "array", "items": { "type": "object", "required": ["from", "to", "type"], "properties": { "from": {"type":"string"}, "to": {"type":"string"}, "type": {"type":"string","enum":["1:1","1:N","N:M"]} }}}
+      }
+    },
+    "api_design": {
+      "type": "object",
+      "required": ["endpoints"],
+      "properties": {
+        "endpoints": { "type": "array", "minItems": 3, "items": { "type": "object", "required": ["method", "path", "description", "auth_required"], "properties": { "method": {"type":"string","enum":["GET","POST","PUT","PATCH","DELETE"]}, "path": {"type":"string"}, "description": {"type":"string","maxLength":100}, "auth_required": {"type":"boolean"} }}}
+      }
+    },
+    "scalability": {
+      "type": "object",
+      "required": ["year1_target", "bottleneck", "strategy", "cost_estimate"],
+      "properties": {
+        "year1_target": { "type": "string", "maxLength": 60 },
+        "bottleneck": { "type": "string", "maxLength": 150 },
+        "strategy": { "type": "string", "maxLength": 200 },
+        "cost_estimate": { "type": "object", "properties": { "launch_monthly": {"type":"string"}, "at_10x_monthly": {"type":"string"} }}
+      }
+    },
+    "third_party_services": {
+      "type": "array",
+      "items": { "type": "object", "required": ["category", "service", "purpose"], "properties": { "category": {"type":"string"}, "service": {"type":"string"}, "purpose": {"type":"string","maxLength":100} }}
+    }
+  }
+}

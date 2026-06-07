@@ -1,0 +1,80 @@
+{
+  "$id": "nexus-phase-08-testing-v1.0",
+  "type": "object",
+  "required": ["test_infrastructure", "unit_tests", "integration_tests", "e2e_tests", "coverage", "bugs"],
+  "properties": {
+    "test_infrastructure": {
+      "type": "object",
+      "required": ["test_runner", "assertion_library"],
+      "properties": {
+        "test_runner": { "type": "string", "maxLength": 40 },
+        "assertion_library": { "type": "string", "maxLength": 40 },
+        "e2e_framework": { "type": "string", "maxLength": 40 },
+        "coverage_tool": { "type": "string", "maxLength": 40 }
+      }
+    },
+    "unit_tests": {
+      "type": "object",
+      "required": ["total", "passing", "failing"],
+      "properties": {
+        "total": { "type": "integer" },
+        "passing": { "type": "integer" },
+        "failing": { "type": "integer" },
+        "test_files": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "integration_tests": {
+      "type": "object",
+      "required": ["total", "passing", "failing"],
+      "properties": {
+        "total": { "type": "integer" },
+        "passing": { "type": "integer" },
+        "failing": { "type": "integer" }
+      }
+    },
+    "e2e_tests": {
+      "type": "object",
+      "required": ["total", "passing", "failing", "critical_flows_covered"],
+      "properties": {
+        "total": { "type": "integer" },
+        "passing": { "type": "integer" },
+        "failing": { "type": "integer" },
+        "critical_flows_covered": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["overall_percent"],
+      "properties": {
+        "overall_percent": { "type": "number" },
+        "statements": { "type": "number" },
+        "branches": { "type": "number" },
+        "functions": { "type": "number" },
+        "lines": { "type": "number" }
+      }
+    },
+    "performance_baselines": {
+      "type": "object",
+      "properties": {
+        "fcp_ms": { "type": "number", "description": "First Contentful Paint" },
+        "lcp_ms": { "type": "number", "description": "Largest Contentful Paint" },
+        "bundle_size_kb": { "type": "number" },
+        "lighthouse_score": { "type": "object", "properties": { "performance": {"type":"integer"}, "accessibility": {"type":"integer"}, "best_practices": {"type":"integer"}, "seo": {"type":"integer"} }}
+      }
+    },
+    "bugs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "description", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^BUG-[0-9]{3}$" },
+          "severity": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+          "description": { "type": "string", "maxLength": 150 },
+          "steps_to_reproduce": { "type": "string", "maxLength": 200 },
+          "status": { "type": "string", "enum": ["open", "fixed", "wontfix"] }
+        }
+      }
+    }
+  }
+}

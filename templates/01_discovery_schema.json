@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus-phase-01-discovery-output-v1.0",
+  "title": "Phase 01 Discovery Output",
+  "description": "Full output schema for Phase 01. Validated after phase completion. Carry-forward extracts a compressed subset.",
+  "type": "object",
+  "required": ["refined_concept", "problem_analysis", "market_sizing", "competitive_landscape", "differentiators", "risk_register", "verdict", "confidence_assessment"],
+  "properties": {
+    "refined_concept": {
+      "type": "object",
+      "required": ["product_name", "product_type", "target_user", "outcome", "mechanism", "one_liner"],
+      "properties": {
+        "product_name": { "type": "string", "maxLength": 60 },
+        "product_type": { "type": "string", "enum": ["web_app", "mobile_app", "backend_api", "cli_tool", "desktop_app", "full_stack", "library", "other"] },
+        "target_user": { "type": "string", "maxLength": 100, "description": "Hyper-specific. Should be findable on LinkedIn." },
+        "outcome": { "type": "string", "maxLength": 100 },
+        "mechanism": { "type": "string", "maxLength": 100 },
+        "one_liner": { "type": "string", "maxLength": 150, "description": "[Product] is a [type] that helps [user] [outcome] by [mechanism]" }
+      }
+    },
+    "problem_analysis": {
+      "type": "object",
+      "required": ["severity", "frequency", "current_workarounds", "why_workarounds_fail"],
+      "properties": {
+        "severity": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "monthly", "rarely"] },
+        "current_workarounds": { "type": "string", "maxLength": 200 },
+        "why_workarounds_fail": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "market_sizing": {
+      "type": "object",
+      "required": ["tam", "sam", "som", "beachhead_customer"],
+      "properties": {
+        "tam": { "type": "object", "required": ["value", "reasoning"], "properties": { "value": { "type": "string" }, "reasoning": { "type": "string", "maxLength": 200 } } },
+        "sam": { "type": "object", "required": ["value", "reasoning"], "properties": { "value": { "type": "string" }, "reasoning": { "type": "string", "maxLength": 200 } } },
+        "som": { "type": "object", "required": ["value", "reasoning"], "properties": { "value": { "type": "string" }, "reasoning": { "type": "string", "maxLength": 200 } } },
+        "beachhead_customer": { "type": "string", "maxLength": 200, "description": "Specific enough to find on LinkedIn. Not 'everyone'." }
+      }
+    },
+    "competitive_landscape": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["name", "category", "main_weakness", "main_strength", "threat_level"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 60 },
+          "category": { "type": "string", "enum": ["direct", "indirect", "substitute", "doing_nothing"] },
+          "main_weakness": { "type": "string", "maxLength": 100 },
+          "main_strength": { "type": "string", "maxLength": 100 },
+          "threat_level": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] }
+        }
+      }
+    },
+    "differentiators": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["claim", "so_what", "durability"],
+        "properties": {
+          "claim": { "type": "string", "maxLength": 80 },
+          "so_what": { "type": "string", "maxLength": 100, "description": "Measurable user impact." },
+          "durability": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"], "description": "How long before competitors copy this?" }
+        }
+      }
+    },
+    "risk_register": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["risk", "type", "likelihood", "severity", "mitigation"],
+        "properties": {
+          "risk": { "type": "string", "maxLength": 100 },
+          "type": { "type": "string", "enum": ["market", "technical", "regulatory", "team", "financial"] },
+          "likelihood": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+          "severity": { "type": "string", "enum": ["P0", "P1", "P2"] },
+          "mitigation": { "type": "string", "maxLength": 150, "description": "Specific. Not generic. Actionable." }
+        }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["decision", "reasoning"],
+      "properties": {
+        "decision": { "type": "string", "enum": ["GO", "CONDITIONAL_GO", "PIVOT", "NO_GO"] },
+        "reasoning": { "type": "string", "maxLength": 300, "description": "Brutally honest. Not encouraging. Accurate." }
+      }
+    },
+    "confidence_assessment": {
+      "type": "object",
+      "required": ["market_sizing", "competitor_analysis", "differentiator_durability", "overall"],
+      "properties": {
+        "market_sizing": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "competitor_analysis": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "differentiator_durability": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+        "overall": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] }
+      }
+    }
+  },
+  "additionalProperties": false
+}

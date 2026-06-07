@@ -1,0 +1,141 @@
+{
+  "_nexus_version": "1.0.0",
+  "_description": "Model adapter registry. One file, all families. Probe uses Phase-01-complexity schema, not toy test.",
+
+  "probe_schema": {
+    "_description": "Sent during capability detection. Resembles real phase output complexity (~15 fields, nested objects, arrays, enums).",
+    "test_prompt": "Respond with ONLY valid JSON matching this schema. No explanation, no markdown fencing:\n{\"analysis\":{\"product_name\":\"TestApp\",\"category\":\"SaaS\",\"market_size\":{\"tam\":\"$50B\",\"sam\":\"$5B\",\"som\":\"$500M\"},\"competitors\":[{\"name\":\"Competitor A\",\"threat\":\"HIGH\"},{\"name\":\"Competitor B\",\"threat\":\"MEDIUM\"}],\"verdict\":\"GO\",\"confidence\":\"HIGH\",\"risks\":[\"Market saturation\",\"Regulatory changes\"]}}",
+    "validation": {
+      "required_fields": ["analysis.product_name", "analysis.category", "analysis.market_size.tam", "analysis.competitors", "analysis.verdict"],
+      "expected_types": {
+        "analysis.competitors": "array",
+        "analysis.market_size": "object",
+        "analysis.verdict": "string"
+      }
+    }
+  },
+
+  "failure_cache": {
+    "_description": "Cache model failures per schema complexity level. Stored in .agent/state/model_profile.json alongside successes.",
+    "schema": {
+      "model_id": "string",
+      "failures": [
+        {
+          "schema": "probe_schema | phase_01 | phase_02 | ...",
+          "failure_type": "invalid_json | missing_fields | wrong_types | preamble_added",
+          "timestamp": "ISO 8601",
+          "fallback_used": "native_json | prompt_json | markdown_extract | escalate"
+        }
+      ]
+    }
+  },
+
+  "adapters": {
+    "claude": {
+      "detection": ["claude", "anthropic", "sonnet", "opus", "haiku"],
+      "capabilities": {
+        "max_context": 200000,
+        "structured_output": "native_json",
+        "tool_calling": "native",
+        "extended_thinking": true,
+        "parallel_tool_calls": true
+      },
+      "preferences": {
+        "reasoning_instruction": "Use your internal thinking to reason step-by-step before responding.",
+        "conciseness_instruction": "Be precise. No preamble. No restating the question.",
+        "json_instruction": "Return valid JSON only. No markdown code fences."
+      },
+      "quirks": [
+        { "issue": "tends_to_over_explain", "workaround": "Add 'Be concise. No preamble.' to system prompt." },
+        { "issue": "may_add_markdown_fence_around_json", "workaround": "Strip ```json and ``` from response before parsing." }
+      ]
+    },
+    "gpt": {
+      "detection": ["gpt", "openai", "o1", "o3", "chatgpt"],
+      "capabilities": {
+        "max_context": 128000,
+        "structured_output": "json_mode",
+        "tool_calling": "native_parallel",
+        "extended_thinking": false,
+        "parallel_tool_calls": true
+      },
+      "preferences": {
+        "reasoning_instruction": "Think step by step.",
+        "conciseness_instruction": "Respond concisely.",
+        "json_instruction": "Respond in JSON format."
+      },
+      "quirks": [
+        { "issue": "may_hallucinate_tool_names", "workaround": "Validate tool name against registered tool list before execution." },
+        { "issue": "json_mode_requires_json_in_prompt", "workaround": "Always include the word 'JSON' in the prompt when using json_mode." }
+      ]
+    },
+    "gemini": {
+      "detection": ["gemini", "google", "bard"],
+      "capabilities": {
+        "max_context": 1000000,
+        "structured_output": "native_json",
+        "tool_calling": "native",
+        "extended_thinking": true,
+        "parallel_tool_calls": true
+      },
+      "preferences": {
+        "reasoning_instruction": "Reason carefully before providing your answer.",
+        "conciseness_instruction": "Be direct and structured.",
+        "json_instruction": "Output valid JSON. No additional text."
+      },
+      "quirks": [
+        { "issue": "may_omit_optional_fields", "workaround": "Mark critical fields as required in the prompt, not just the schema." },
+        { "issue": "may_use_single_quotes_in_json", "workaround": "Run JSON repair before parsing." }
+      ]
+    },
+    "llama": {
+      "detection": ["llama", "meta", "mistral", "mixtral", "local", "ollama"],
+      "capabilities": {
+        "max_context": 32000,
+        "structured_output": "prompt_based",
+        "tool_calling": "react_pattern",
+        "extended_thinking": false,
+        "parallel_tool_calls": false
+      },
+      "preferences": {
+        "reasoning_instruction": "Step 1: Think. Step 2: Answer.",
+        "conciseness_instruction": "Short answers only.",
+        "json_instruction": "Return ONLY a JSON object. Start with { and end with }. No other text."
+      },
+      "quirks": [
+        { "issue": "inconsistent_json_formatting", "workaround": "Use markdown extraction fallback. Parse JSON from code blocks." },
+        { "issue": "limited_instruction_following", "workaround": "Use few-shot examples instead of instructions alone." },
+        { "issue": "short_context_window", "workaround": "Aggressive carry-forward compression. Max 100 tokens per phase." }
+      ]
+    },
+    "generic": {
+      "detection": [],
+      "capabilities": {
+        "max_context": 8000,
+        "structured_output": "prompt_based",
+        "tool_calling": "react_pattern",
+        "extended_thinking": false,
+        "parallel_tool_calls": false
+      },
+      "preferences": {
+        "reasoning_instruction": "Think step by step.",
+        "conciseness_instruction": "Be brief.",
+        "json_instruction": "Return a JSON object. Start with { and end with }."
+      },
+      "quirks": [
+        { "issue": "unknown_failure_modes", "workaround": "Maximum guardrails enabled. All outputs double-checked." }
+      ],
+      "_note": "Used when model family cannot be detected. Assumes worst-case capabilities."
+    }
+  },
+
+  "fallback_chain": {
+    "_description": "Universal output recovery. Tried in order when structured output fails.",
+    "steps": [
+      { "attempt": 1, "method": "native_json", "description": "Use model's native JSON output mode if adapter says supported." },
+      { "attempt": 2, "method": "prompt_json", "description": "Re-prompt: 'Return ONLY valid JSON matching this schema: {schema}'. No other text." },
+      { "attempt": 3, "method": "markdown_extract", "description": "Accept any output. Extract JSON from code blocks via regex. Run JSON repair." },
+      { "attempt": 4, "method": "escalate", "description": "Ask user to manually verify the output structure." }
+    ]
+  }
+}

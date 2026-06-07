@@ -1,0 +1,587 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nexus-carry-forward-v1.0",
+  "title": "NEXUS Carry-Forward State",
+  "description": "The single contract between all phases. Every phase reads from and writes to this object. Max total size: 3000 tokens (~12KB).",
+  "type": "object",
+  "required": [
+    "project",
+    "current_phase",
+    "phases",
+    "active_constraints",
+    "active_flags",
+    "token_usage"
+  ],
+  "properties": {
+    "project": {
+      "type": "object",
+      "description": "Core project identity. Set in Phase 01, rarely modified after.",
+      "required": [
+        "name",
+        "type",
+        "domain",
+        "one_liner"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Project name. Example: 'NovaPay'"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "web_app",
+            "mobile_app",
+            "backend_api",
+            "cli_tool",
+            "desktop_app",
+            "full_stack",
+            "library",
+            "other"
+          ],
+          "description": "Primary project type. Drives Phase 03 and 06 behavior."
+        },
+        "domain": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Industry vertical. Example: 'FinTech', 'HealthTech', 'DevTools'"
+        },
+        "one_liner": {
+          "type": "string",
+          "maxLength": 150,
+          "description": "Single sentence: '[Product] is a [type] that helps [user] [outcome] by [mechanism]'"
+        }
+      },
+      "additionalProperties": false
+    },
+    "current_phase": {
+      "type": "object",
+      "required": [
+        "number",
+        "status",
+        "timestamp"
+      ],
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Current phase number. 0 = not started."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_started",
+            "in_progress",
+            "complete",
+            "failed",
+            "skipped"
+          ],
+          "description": "Current phase status."
+        },
+        "step": {
+          "type": "string",
+          "enum": [
+            "plan",
+            "execute",
+            "reflect",
+            "validate"
+          ],
+          "description": "Current PAR step within the phase."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of last state change."
+        },
+        "execution_tier": {
+          "type": "string",
+          "enum": [
+            "full",
+            "standard",
+            "survival"
+          ],
+          "description": "Current execution tier based on model capabilities."
+        }
+      },
+      "additionalProperties": false
+    },
+    "phases": {
+      "type": "object",
+      "description": "Compressed carry-forward from each completed phase. Each phase summary MUST be \u2264200 tokens.",
+      "properties": {
+        "p01_discovery": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "GO",
+                "CONDITIONAL_GO",
+                "PIVOT",
+                "NO_GO"
+              ]
+            },
+            "target_user": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Hyper-specific beachhead customer."
+            },
+            "core_problem": {
+              "type": "string",
+              "maxLength": 150,
+              "description": "The #1 problem being solved."
+            },
+            "differentiators": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "tam_sam_som": {
+              "type": "object",
+              "properties": {
+                "tam": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "sam": {
+                  "type": "string",
+                  "maxLength": 30
+                },
+                "som": {
+                  "type": "string",
+                  "maxLength": 30
+                }
+              },
+              "required": [
+                "tam",
+                "sam",
+                "som"
+              ]
+            },
+            "top_risk": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "HIGH",
+                "MEDIUM",
+                "LOW"
+              ]
+            },
+            "discovery_mode": {
+              "type": "string",
+              "enum": [
+                "full",
+                "lightweight"
+              ]
+            }
+          },
+          "required": [
+            "verdict",
+            "target_user",
+            "core_problem",
+            "differentiators",
+            "top_risk",
+            "confidence"
+          ]
+        },
+        "p02_architecture": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "stack": {
+              "type": "object",
+              "properties": {
+                "frontend": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "backend": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "database": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "hosting": {
+                  "type": "string",
+                  "maxLength": 60
+                }
+              }
+            },
+            "architecture_pattern": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "e.g., 'Monolith', 'Microservices', 'Serverless'"
+            },
+            "data_model_summary": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Core entities and relationships."
+            },
+            "api_style": {
+              "type": "string",
+              "enum": [
+                "REST",
+                "GraphQL",
+                "gRPC",
+                "tRPC",
+                "hybrid"
+              ]
+            },
+            "scale_target": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "e.g., '10k DAU in year 1'"
+            }
+          },
+          "required": [
+            "stack",
+            "architecture_pattern",
+            "api_style"
+          ]
+        },
+        "p03_design": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "design_system_name": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "primary_color": {
+              "type": "string",
+              "maxLength": 20
+            },
+            "font_family": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "component_count": {
+              "type": "integer"
+            },
+            "responsive_breakpoints": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "p04_agents": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "agent_count": {
+              "type": "integer"
+            },
+            "agent_roles": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 40
+              }
+            },
+            "orchestration_pattern": {
+              "type": "string",
+              "maxLength": 60
+            }
+          }
+        },
+        "p05_prd": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "total_features": {
+              "type": "integer"
+            },
+            "must_have_count": {
+              "type": "integer"
+            },
+            "should_have_count": {
+              "type": "integer"
+            },
+            "milestone_count": {
+              "type": "integer"
+            },
+            "estimated_sprints": {
+              "type": "integer"
+            }
+          }
+        },
+        "p06_implementation": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "files_created": {
+              "type": "integer"
+            },
+            "files_modified": {
+              "type": "integer"
+            },
+            "lines_of_code": {
+              "type": "integer"
+            },
+            "build_status": {
+              "type": "string",
+              "enum": [
+                "passing",
+                "failing",
+                "not_built"
+              ]
+            },
+            "lint_status": {
+              "type": "string",
+              "enum": [
+                "clean",
+                "warnings",
+                "errors"
+              ]
+            }
+          }
+        },
+        "p07_security": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "p0_vulnerabilities": {
+              "type": "integer"
+            },
+            "p1_vulnerabilities": {
+              "type": "integer"
+            },
+            "auth_method": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "compliance_frameworks": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "p08_testing": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "unit_test_count": {
+              "type": "integer"
+            },
+            "integration_test_count": {
+              "type": "integer"
+            },
+            "e2e_test_count": {
+              "type": "integer"
+            },
+            "coverage_percent": {
+              "type": "number"
+            },
+            "p0_bugs": {
+              "type": "integer"
+            }
+          }
+        },
+        "p09_deployment": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "platform": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "ci_cd_tool": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "environments": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rollback_tested": {
+              "type": "boolean"
+            }
+          }
+        },
+        "p10_monitoring": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "kpi_count": {
+              "type": "integer"
+            },
+            "analytics_tool": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "feedback_channels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "iteration_backlog_size": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "active_constraints": {
+      "type": "array",
+      "description": "Hard constraints that ALL subsequent phases must respect. Max 7.",
+      "items": {
+        "type": "string",
+        "maxLength": 100
+      },
+      "maxItems": 7
+    },
+    "active_flags": {
+      "type": "array",
+      "description": "Warnings or issues from any phase that need attention.",
+      "items": {
+        "type": "object",
+        "required": [
+          "source_phase",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "source_phase": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "resolved": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "maxItems": 20
+    },
+    "token_usage": {
+      "type": "object",
+      "properties": {
+        "total_estimated": {
+          "type": "integer",
+          "description": "Sum of all phase estimates."
+        },
+        "total_actual": {
+          "type": "integer",
+          "description": "Sum of actual tokens used."
+        },
+        "by_phase": {
+          "type": "object",
+          "patternProperties": {
+            "^p(0[1-9]|10)$": {
+              "type": "object",
+              "properties": {
+                "estimated": {
+                  "type": "integer"
+                },
+                "actual": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+    "eval_scores": {
+      "type": "object",
+      "properties": {
+        "per_phase": {
+          "type": "object",
+          "patternProperties": {
+            "phase_\\d{2}": {
+              "type": "object",
+              "properties": {
+                "t1_schema_pass": { "type": "boolean" },
+                "t2_judge_score": { "type": "number", "minimum": 0, "maximum": 1 },
+                "t3_consensus_pass": { "type": ["boolean", "null"] },
+                "t4_empirical_pass": { "type": ["boolean", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "trace_context": {
+      "type": "object",
+      "properties": {
+        "trace_id": { "type": "string" },
+        "parent_span_id": { "type": "string" },
+        "span_id": { "type": "string" }
+      }
+    },
+    "cost_tracking": {
+      "type": "object",
+      "properties": {
+        "total_cost": { "type": "number" },
+        "per_phase_cost": { "type": "object" },
+        "model_breakdown": { "type": "object" }
+      }
+    },
+    "active_dag": {
+      "type": "object",
+      "properties": {
+        "template": { "type": "string" },
+        "waves": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+        "completed_phases": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "mcp_available": { "type": "boolean" },
+    "execution_env": { "type": "string", "enum": ["filesystem", "chat_only", "claude_code"] },
+    "topology": { "type": "string", "enum": ["sequential", "supervisor", "debate", "wave", "hierarchical"] }
+  },
+  "additionalProperties": false
+}

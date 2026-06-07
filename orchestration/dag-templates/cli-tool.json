@@ -1,0 +1,25 @@
+{
+  "template_name": "cli-tool",
+  "version": "1.0",
+  "description": "CLI tool — Python/Rust/Go, no frontend, minimal deployment",
+  "phases": {
+    "phase_00": { "depends_on": [], "parallel_group": 0 },
+    "phase_01": { "depends_on": ["phase_00"], "parallel_group": 1 },
+    "phase_02": { "depends_on": ["phase_01"], "parallel_group": 2 },
+    "phase_05": { "depends_on": ["phase_02"], "parallel_group": 3 },
+    "phase_06": { "depends_on": ["phase_05"], "parallel_group": 4 },
+    "phase_07": { "depends_on": ["phase_06"], "parallel_group": 5 },
+    "phase_08": { "depends_on": ["phase_06"], "parallel_group": 5 },
+    "phase_10": { "depends_on": ["phase_07", "phase_08"], "parallel_group": 6 }
+  },
+  "omitted_phases": ["phase_03", "phase_04", "phase_09"],
+  "waves": [
+    ["phase_00"], ["phase_01"], ["phase_02"], ["phase_05"],
+    ["phase_06"], ["phase_07", "phase_08"], ["phase_10"]
+  ],
+  "omission_justifications": {
+    "phase_03": "CLI tool — no UI. Inline in phase 06.",
+    "phase_04": "No AI features.",
+    "phase_09": "CLI tools distributed via pip/cargo, not deployed to servers."
+  }
+}

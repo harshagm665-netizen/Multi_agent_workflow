@@ -1,0 +1,83 @@
+{
+  "timestamp": "2026-06-05T19:49:39.494881+00:00",
+  "threshold": 0.75,
+  "scan": {
+    "success": true,
+    "returncode": 0,
+    "elapsed_s": 0.19,
+    "score": 1.0
+  },
+  "eval": {
+    "success": true,
+    "returncode": 0,
+    "elapsed_s": 0.16,
+    "score": 0.5
+  },
+  "regression": {
+    "success": true,
+    "returncode": 0,
+    "elapsed_s": 0.14,
+    "score": 1.0
+  },
+  "debate": {
+    "success": true,
+    "returncode": 0,
+    "elapsed_s": 0.16,
+    "score": 1.0
+  },
+  "rag": {
+    "success": true,
+    "returncode": 0,
+    "elapsed_s": 3.07,
+    "score": 1.0
+  },
+  "evolution": {
+    "success": true,
+    "returncode": 0,
+    "elapsed_s": 0.15,
+    "score": 1.0
+  },
+  "composite": {
+    "score": 0.725,
+    "weighted_details": {
+      "scan": {
+        "score": 1.0,
+        "weight": 0.1,
+        "weighted": 0.1
+      },
+      "eval": {
+        "score": 0.5,
+        "weight": 0.25,
+        "weighted": 0.125
+      },
+      "regression": {
+        "score": 1.0,
+        "weight": 0.2,
+        "weighted": 0.2
+      },
+      "debate": {
+        "score": 1.0,
+        "weight": 0.15,
+        "weighted": 0.15
+      },
+      "rag": {
+        "score": 1.0,
+        "weight": 0.1,
+        "weighted": 0.1
+      },
+      "evolution": {
+        "score": 1.0,
+        "weight": 0.05,
+        "weighted": 0.05
+      }
+    },
+    "failure_penalty": 0.0,
+    "num_failures": 0
+  },
+  "verdict": {
+    "pass": false,
+    "threshold": 0.75,
+    "verdict": "FAIL",
+    "summary": "FAIL: composite 0.725 vs threshold 0.75"
+  }
+}

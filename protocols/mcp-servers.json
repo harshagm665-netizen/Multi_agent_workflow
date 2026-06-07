@@ -1,0 +1,83 @@
+{
+  "version": "2025-11-25",
+  "description": "MCP server registry — NEXUS tool connectivity layer",
+  "default_transport": "streamable-http",
+  "servers": [
+    {
+      "name": "filesystem",
+      "description": "Read/write files, list directories, check file existence",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "env": {
+        "ALLOWED_DIRECTORIES": ["."]
+      },
+      "capabilities": {
+        "tools": ["read_file", "write_file", "edit_file", "list_directory", "search_files"],
+        "resources": ["file://"]
+      }
+    },
+    {
+      "name": "git",
+      "description": "Git operations — status, diff, log, commit, branch",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-git"],
+      "capabilities": {
+        "tools": ["git_status", "git_diff", "git_log", "git_commit", "git_branch"]
+      }
+    },
+    {
+      "name": "web_search",
+      "description": "Web search for research and discovery",
+      "transport": "streamable-http",
+      "endpoint": "http://localhost:3101",
+      "capabilities": {
+        "tools": ["web_search", "web_fetch"]
+      }
+    },
+    {
+      "name": "code_analyzer",
+      "description": "Code analysis — lint, typecheck, complexity",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-code-analyzer"],
+      "capabilities": {
+        "tools": ["lint_file", "typecheck", "complexity_report"]
+      }
+    },
+    {
+      "name": "test_runner",
+      "description": "Run tests and report results",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-test-runner"],
+      "capabilities": {
+        "tools": ["run_tests", "run_test_file", "get_coverage"]
+      }
+    },
+    {
+      "name": "terminal",
+      "description": "Execute shell commands with safety guards",
+      "transport": "stdio",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-terminal"],
+      "capabilities": {
+        "tools": ["execute_command", "read_output"]
+      },
+      "constraints": {
+        "blocked_commands": ["rm -rf /", "format C:", "del /F /S"],
+        "timeout_ms": 30000
+      }
+    }
+  ],
+  "gateway": {
+    "enabled": true,
+    "port": 3102,
+    "auth_mode": "token",
+    "rate_limit": {
+      "requests_per_minute": 60,
+      "per_server": true
+    }
+  }
+}

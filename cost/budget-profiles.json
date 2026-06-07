@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "profiles": {
+    "personal_project": {
+      "max_cost_per_project": 1.00,
+      "max_tokens_per_phase": 50000,
+      "warning_threshold": 0.80
+    },
+    "startup_project": {
+      "max_cost_per_project": 5.00,
+      "max_tokens_per_phase": 200000,
+      "warning_threshold": 0.75
+    },
+    "enterprise_project": {
+      "max_cost_per_project": 20.00,
+      "max_tokens_per_phase": 500000,
+      "warning_threshold": 0.70
+    }
+  },
+  "default": "personal_project",
+  "phase_budget_overrides": {
+    "phase_06_implementation": { "multiplier": 2.0, "note": "Implementation needs 2x tokens" },
+    "phase_07_security": { "multiplier": 1.5, "note": "Security uses premium models" }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "$id": "nexus-phase-03-design-system-v1.0",
+  "type": "object",
+  "required": ["identity", "colors", "typography", "spacing", "components", "animations", "accessibility"],
+  "properties": {
+    "identity": {
+      "type": "object",
+      "required": ["name", "philosophy", "inspirations"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 60 },
+        "philosophy": { "type": "string", "maxLength": 200 },
+        "inspirations": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 5 }
+      }
+    },
+    "colors": {
+      "type": "object",
+      "required": ["primary", "secondary", "neutrals", "semantic", "dark_mode"],
+      "properties": {
+        "primary": { "type": "object", "required": ["hex", "hsl"], "properties": { "hex": {"type":"string"}, "hsl": {"type":"string"}, "scale": {"type":"object"} }},
+        "secondary": { "type": "object", "required": ["hex"], "properties": { "hex": {"type":"string"} }},
+        "neutrals": { "type": "object", "description": "10-step grayscale" },
+        "semantic": { "type": "object", "required": ["success", "warning", "error", "info"], "properties": { "success": {"type":"string"}, "warning": {"type":"string"}, "error": {"type":"string"}, "info": {"type":"string"} }},
+        "dark_mode": { "type": "object", "description": "Full dark palette" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": ["font_family", "scale", "weights"],
+      "properties": {
+        "font_family": { "type": "string", "maxLength": 60 },
+        "scale": { "type": "object" },
+        "weights": { "type": "array", "items": { "type": "integer" } },
+        "line_heights": { "type": "object" }
+      }
+    },
+    "spacing": {
+      "type": "object",
+      "required": ["base_unit", "scale", "border_radius", "breakpoints"],
+      "properties": {
+        "base_unit": { "type": "integer" },
+        "scale": { "type": "array", "items": { "type": "integer" } },
+        "border_radius": { "type": "object" },
+        "container_max_width": { "type": "string" },
+        "breakpoints": { "type": "object", "required": ["mobile", "tablet", "desktop"], "properties": { "mobile": {"type":"string"}, "tablet": {"type":"string"}, "desktop": {"type":"string"}, "wide": {"type":"string"} }}
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["name", "variants", "states"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string", "maxLength": 150 },
+          "variants": { "type": "array", "items": { "type": "string" } },
+          "states": { "type": "array", "items": { "type": "string" } },
+          "sizes": { "type": "array", "items": { "type": "string" } },
+          "accessibility_notes": { "type": "string", "maxLength": 150 }
+        }
+      }
+    },
+    "animations": {
+      "type": "object",
+      "required": ["default_duration", "default_easing"],
+      "properties": {
+        "default_duration": { "type": "string" },
+        "default_easing": { "type": "string" },
+        "transitions": { "type": "array", "items": { "type": "object" } }
+      }
+    },
+    "accessibility": {
+      "type": "object",
+      "required": ["standard", "contrast_ratio", "keyboard_nav", "reduced_motion"],
+      "properties": {
+        "standard": { "type": "string", "enum": ["WCAG_2.1_AA", "WCAG_2.1_AAA"] },
+        "contrast_ratio": { "type": "string" },
+        "keyboard_nav": { "type": "boolean" },
+        "reduced_motion": { "type": "boolean" },
+        "screen_reader": { "type": "boolean" }
+      }
+    }
+  }
+}

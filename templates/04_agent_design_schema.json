@@ -1,0 +1,31 @@
+{
+  "$id": "nexus-phase-04-agent-design-v1.0",
+  "type": "object",
+  "required": ["product_uses_ai", "agents", "orchestration"],
+  "properties": {
+    "product_uses_ai": { "type": "boolean" },
+    "agents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "responsibility", "system_prompt_summary", "tools", "guardrails"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 60 },
+          "responsibility": { "type": "string", "maxLength": 150 },
+          "system_prompt_summary": { "type": "string", "maxLength": 300 },
+          "tools": { "type": "array", "items": { "type": "object", "required": ["name", "description", "parameters"], "properties": { "name": {"type":"string"}, "description": {"type":"string","maxLength":100}, "parameters": {"type":"object"}, "returns": {"type":"object"} }}},
+          "guardrails": { "type": "array", "items": { "type": "string", "maxLength": 100 } },
+          "edge_cases": { "type": "array", "minItems": 3, "items": { "type": "object", "required": ["scenario", "expected_behavior"], "properties": { "scenario": {"type":"string","maxLength":100}, "expected_behavior": {"type":"string","maxLength":150} }}}
+        }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "required": ["pattern"],
+      "properties": {
+        "pattern": { "type": "string", "enum": ["single_agent", "supervisor_worker", "pipeline", "peer_to_peer", "none"] },
+        "description": { "type": "string", "maxLength": 200 }
+      }
+    }
+  }
+}

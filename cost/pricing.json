@@ -1,0 +1,77 @@
+{
+  "version": "2.0.0",
+  "currency": "USD",
+  "models": {
+    "claude-4-5-sonnet": {
+      "provider": "anthropic",
+      "input_cost_per_1k": 0.003,
+      "output_cost_per_1k": 0.015,
+      "context_window": 200000,
+      "tier": "standard"
+    },
+    "claude-4-5-haiku": {
+      "provider": "anthropic",
+      "input_cost_per_1k": 0.00025,
+      "output_cost_per_1k": 0.00125,
+      "context_window": 200000,
+      "tier": "economy"
+    },
+    "claude-4-opus": {
+      "provider": "anthropic",
+      "input_cost_per_1k": 0.015,
+      "output_cost_per_1k": 0.075,
+      "context_window": 200000,
+      "tier": "premium"
+    },
+    "gpt-5": {
+      "provider": "openai",
+      "input_cost_per_1k": 0.01,
+      "output_cost_per_1k": 0.04,
+      "context_window": 128000,
+      "tier": "premium"
+    },
+    "gpt-5-mini": {
+      "provider": "openai",
+      "input_cost_per_1k": 0.00015,
+      "output_cost_per_1k": 0.0006,
+      "context_window": 128000,
+      "tier": "economy"
+    },
+    "grok-3": {
+      "provider": "xai",
+      "input_cost_per_1k": 0.003,
+      "output_cost_per_1k": 0.015,
+      "context_window": 131072,
+      "tier": "standard"
+    },
+    "grok-3-mini": {
+      "provider": "xai",
+      "input_cost_per_1k": 0.00015,
+      "output_cost_per_1k": 0.0006,
+      "context_window": 131072,
+      "tier": "economy"
+    },
+    "llama-3.3-70b-versatile": {
+      "provider": "groq",
+      "input_cost_per_1k": 0.00059,
+      "output_cost_per_1k": 0.00079,
+      "context_window": 131072,
+      "tier": "standard"
+    },
+    "llama-3.1-8b-instant": {
+      "provider": "groq",
+      "input_cost_per_1k": 0.00005,
+      "output_cost_per_1k": 0.00008,
+      "context_window": 131072,
+      "tier": "economy"
+    },
+    "mixtral-8x7b-32768": {
+      "provider": "groq",
+      "input_cost_per_1k": 0.00024,
+      "output_cost_per_1k": 0.00024,
+      "context_window": 32768,
+      "tier": "standard"
+    }
+  },
+  "budget_profiles_file": "budget-profiles.json"
+}

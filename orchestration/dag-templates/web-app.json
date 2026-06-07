@@ -1,0 +1,23 @@
+{
+  "template_name": "web-app",
+  "version": "1.0",
+  "description": "Full-stack web application — frontend + backend + database",
+  "phases": {
+    "phase_00": { "depends_on": [], "parallel_group": 0 },
+    "phase_01": { "depends_on": ["phase_00"], "parallel_group": 1 },
+    "phase_02": { "depends_on": ["phase_01"], "parallel_group": 2 },
+    "phase_03": { "depends_on": ["phase_01"], "parallel_group": 2 },
+    "phase_05": { "depends_on": ["phase_02", "phase_03"], "parallel_group": 3 },
+    "phase_06": { "depends_on": ["phase_05"], "parallel_group": 4 },
+    "phase_07": { "depends_on": ["phase_06"], "parallel_group": 5 },
+    "phase_08": { "depends_on": ["phase_06"], "parallel_group": 5 },
+    "phase_09": { "depends_on": ["phase_07", "phase_08"], "parallel_group": 6 },
+    "phase_10": { "depends_on": ["phase_09"], "parallel_group": 7 }
+  },
+  "omitted_phases": [],
+  "waves": [
+    ["phase_00"], ["phase_01"], ["phase_02", "phase_03"],
+    ["phase_05"], ["phase_06"], ["phase_07", "phase_08"],
+    ["phase_09"], ["phase_10"]
+  ]
+}

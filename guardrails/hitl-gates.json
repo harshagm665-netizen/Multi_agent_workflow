@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "description": "Human-in-the-Loop gate configuration",
+  "gates": [
+    {
+      "id": "HITL-001",
+      "trigger": "phase_09_deployment",
+      "condition": "always",
+      "description": "Production deployment requires human approval",
+      "action": "pause_before_execute",
+      "message": "Phase 09 (Deployment) requires your approval. Review the plan and type 'approve' to continue, or 'reject' to abort."
+    },
+    {
+      "id": "HITL-002",
+      "trigger": "phase_06_implementation",
+      "condition": "destructive_operation_detected",
+      "description": "File overwrite of existing code requires approval",
+      "action": "pause_before_tool_call",
+      "message": "This operation will modify existing files. Review changes: {diff_summary}. Type 'approve' to continue."
+    },
+    {
+      "id": "HITL-003",
+      "trigger": "any_phase",
+      "condition": "cost_exceeds_budget",
+      "description": "Phase cost exceeds 80% of budget",
+      "action": "warn_and_pause",
+      "message": "Phase reached 80% of budget (${cost_so_far}/${budget}). Type 'continue' or 'optimize'."
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "$id": "nexus-phase-10-monitoring-v1.0",
+  "type": "object",
+  "required": [
+    "analytics",
+    "kpis",
+    "feedback_channels",
+    "iteration_roadmap",
+    "lessons_learned_written"
+  ],
+  "properties": {
+    "analytics": {
+      "type": "object",
+      "required": [
+        "tool",
+        "installed",
+        "events"
+      ],
+      "properties": {
+        "tool": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "installed": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "trigger"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "trigger": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "properties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "kpis": {
+      "type": "object",
+      "required": [
+        "north_star",
+        "metrics"
+      ],
+      "properties": {
+        "north_star": {
+          "type": "object",
+          "required": [
+            "name",
+            "definition"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "definition": {
+              "type": "string",
+              "maxLength": 150
+            },
+            "target_30day": {
+              "type": "string",
+              "maxLength": 40
+            }
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "definition",
+              "target"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "definition": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "target": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "data_source": {
+                "type": "string",
+                "maxLength": 40
+              }
+            }
+          }
+        }
+      }
+    },
+    "feedback_channels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "channel",
+          "tool",
+          "active"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "in_app",
+              "email",
+              "discord",
+              "slack",
+              "social",
+              "support_ticket",
+              "survey"
+            ]
+          },
+          "tool": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "ab_tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "hypothesis",
+          "metric",
+          "variants"
+        ],
+        "properties": {
+          "hypothesis": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "metric": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 100
+                }
+              }
+            }
+          },
+          "sample_size": {
+            "type": "integer"
+          },
+          "duration_days": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "iteration_roadmap": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "timeline",
+          "features"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "timeline": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "medium",
+              "low"
+            ]
+          }
+        }
+      }
+    },
+    "incident_response": {
+      "type": "object",
+      "properties": {
+        "p0_procedure": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "p1_procedure": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "communication_template": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "lessons_learned_written": {
+      "type": "boolean"
+    }
+  }
+}

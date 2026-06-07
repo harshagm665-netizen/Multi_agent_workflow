@@ -1,0 +1,80 @@
+{
+  "$id": "nexus-phase-07-security-v1.0",
+  "type": "object",
+  "required": ["owasp_audit", "threat_model", "vulnerabilities", "dependency_audit", "data_privacy", "compliance"],
+  "properties": {
+    "owasp_audit": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "status", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string", "maxLength": 60 },
+          "status": { "type": "string", "enum": ["PASS", "FAIL", "N_A", "PARTIAL"] },
+          "evidence": { "type": "string", "maxLength": 200 },
+          "remediation": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "threat_model": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["component", "threats"],
+        "properties": {
+          "component": { "type": "string", "maxLength": 60 },
+          "threats": { "type": "array", "items": { "type": "object", "required": ["type", "description", "mitigation"], "properties": { "type": { "type": "string", "enum": ["spoofing", "tampering", "repudiation", "info_disclosure", "dos", "elevation"] }, "description": {"type":"string","maxLength":150}, "mitigation": {"type":"string","maxLength":150} }}}
+        }
+      }
+    },
+    "vulnerabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "severity", "description", "remediation"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^VUL-[0-9]{3}$" },
+          "category": { "type": "string" },
+          "severity": { "type": "string", "enum": ["P0", "P1", "P2", "P3"] },
+          "cvss_score": { "type": "number" },
+          "description": { "type": "string", "maxLength": 200 },
+          "affected_code": { "type": "string", "maxLength": 100 },
+          "remediation": { "type": "string", "maxLength": 200 },
+          "status": { "type": "string", "enum": ["open", "fixed", "accepted", "wontfix"] }
+        }
+      }
+    },
+    "dependency_audit": {
+      "type": "object",
+      "required": ["tool_used", "critical_count", "high_count"],
+      "properties": {
+        "tool_used": { "type": "string" },
+        "critical_count": { "type": "integer" },
+        "high_count": { "type": "integer" },
+        "findings": { "type": "array", "items": { "type": "object", "properties": { "package": {"type":"string"}, "severity": {"type":"string"}, "fix_available": {"type":"boolean"} }}}
+      }
+    },
+    "data_privacy": {
+      "type": "object",
+      "required": ["data_collected", "storage_encrypted", "user_deletion"],
+      "properties": {
+        "data_collected": { "type": "array", "items": { "type": "string" } },
+        "storage_encrypted": { "type": "boolean" },
+        "access_controlled": { "type": "boolean" },
+        "retention_policy": { "type": "string", "maxLength": 100 },
+        "user_deletion": { "type": "boolean" },
+        "privacy_policy_exists": { "type": "boolean" }
+      }
+    },
+    "compliance": {
+      "type": "object",
+      "properties": {
+        "frameworks": { "type": "array", "items": { "type": "string" } },
+        "status": { "type": "string", "enum": ["compliant", "partial", "non_compliant", "not_applicable"] },
+        "gaps": { "type": "array", "items": { "type": "string", "maxLength": 100 } }
+      }
+    }
+  }
+}

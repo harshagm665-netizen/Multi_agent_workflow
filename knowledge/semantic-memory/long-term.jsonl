@@ -1,0 +1,1 @@
+{"id": 1, "type": "architecture_pattern", "content": "For CRUD APIs, prefer FastAPI over Flask for async support and auto-docs.", "source": "system", "promoted_at": "2026-06-06T00:00:00Z", "access_count": 0}

@@ -1,0 +1,208 @@
+{
+  "$id": "nexus-phase-06-implementation-v1.0",
+  "type": "object",
+  "required": [
+    "scaffolding",
+    "build_status",
+    "features_implemented",
+    "files_summary"
+  ],
+  "properties": {
+    "scaffolding": {
+      "type": "object",
+      "required": [
+        "framework",
+        "dependencies_installed",
+        "config_files"
+      ],
+      "properties": {
+        "framework": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "dependencies_installed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "config_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "design_system_implemented": {
+      "type": "object",
+      "properties": {
+        "css_variables_file": {
+          "type": "string"
+        },
+        "components_created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dark_mode": {
+          "type": "boolean"
+        }
+      }
+    },
+    "database": {
+      "type": "object",
+      "properties": {
+        "migrations_applied": {
+          "type": "integer"
+        },
+        "tables_created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "seed_data": {
+          "type": "boolean"
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "protected_routes": {
+          "type": "boolean"
+        }
+      }
+    },
+    "features_implemented": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "feature_id",
+          "status"
+        ],
+        "properties": {
+          "feature_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "partial",
+              "not_started"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 150
+          }
+        }
+      }
+    },
+    "api_endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "method",
+          "path",
+          "status"
+        ],
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "implemented",
+              "stub",
+              "not_started"
+            ]
+          }
+        }
+      }
+    },
+    "build_status": {
+      "type": "object",
+      "required": [
+        "compiles",
+        "lint_status"
+      ],
+      "properties": {
+        "compiles": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lint_status": {
+          "type": "string",
+          "enum": [
+            "clean",
+            "warnings",
+            "errors"
+          ]
+        },
+        "lint_error_count": {
+          "type": "integer"
+        },
+        "dev_server_starts": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "execution_env": {
+          "type": "string",
+          "enum": [
+            "filesystem",
+            "chat_only",
+            "claude_code"
+          ]
+        }
+      }
+    },
+    "files_summary": {
+      "type": "object",
+      "required": [
+        "files_created",
+        "files_modified"
+      ],
+      "properties": {
+        "files_created": {
+          "type": "integer"
+        },
+        "files_modified": {
+          "type": "integer"
+        },
+        "total_lines_of_code": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

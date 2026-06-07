@@ -1,0 +1,31 @@
+{
+  "timestamp": "2026-06-05T19:49:43.166135+00:00",
+  "num_questions": 5,
+  "trials_per_question": 2,
+  "no_rag": {
+    "accuracy_mean": 0.3967,
+    "accuracy_std": 0.2321,
+    "latency_ms_mean": 126.69,
+    "cost_mean": 0.002436,
+    "context_tokens_mean": 129,
+    "total_cost": 0.024363,
+    "num_trials": 10
+  },
+  "rag": {
+    "accuracy_mean": 0.9,
+    "accuracy_std": 0.0,
+    "latency_ms_mean": 362.37,
+    "cost_mean": 0.008832,
+    "context_tokens_mean": 624,
+    "total_cost": 0.088323,
+    "num_trials": 10
+  },
+  "delta": {
+    "accuracy_delta": 0.5033,
+    "latency_delta_ms": 235.68,
+    "cost_delta": 0.006396,
+    "context_delta": 495
+  },
+  "verdict": "RAG RECOMMENDED",
+  "cost_per_accuracy_gain": 0.012708
+}

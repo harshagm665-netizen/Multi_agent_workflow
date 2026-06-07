@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "protocol": "agent-to-agent",
+  "description": "A2A message protocol for inter-agent communication in NEXUS multi-agent topologies",
+  "message_types": {
+    "task_assign": {
+      "description": "Assign a task to a worker agent",
+      "fields": {
+        "message_id": { "type": "string", "required": true },
+        "sender_id": { "type": "string", "required": true },
+        "target_id": { "type": "string", "required": true },
+        "message_type": { "type": "string", "enum": ["task_assign"], "required": true },
+        "timestamp": { "type": "string", "format": "date-time", "required": true },
+        "ttl_seconds": { "type": "integer", "default": 300 },
+        "payload": {
+          "type": "object",
+          "required": ["task_id", "instruction"],
+          "properties": {
+            "task_id": { "type": "string" },
+            "instruction": { "type": "string" },
+            "context": { "type": "object" },
+            "parent_task_id": { "type": "string" },
+            "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+            "output_schema": { "type": "object" },
+            "max_tokens": { "type": "integer" },
+            "temperature": { "type": "number" }
+          }
+        }
+      }
+    },
+    "task_result": {
+      "description": "Return result of a completed task",
+      "fields": {
+        "message_id": { "type": "string", "required": true },
+        "sender_id": { "type": "string", "required": true },
+        "target_id": { "type": "string", "required": true },
+        "message_type": { "type": "string", "enum": ["task_result"], "required": true },
+        "timestamp": { "type": "string", "format": "date-time", "required": true },
+        "in_response_to": { "type": "string", "required": true },
+        "payload": {
+          "type": "object",
+          "required": ["task_id", "status"],
+          "properties": {
+            "task_id": { "type": "string" },
+            "status": { "type": "string", "enum": ["completed", "failed", "partial"] },
+            "output": { "type": "object" },
+            "error": { "type": "string" },
+            "confidence": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] },
+            "tokens_used": { "type": "integer" },
+            "latency_ms": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "status_update": {
+      "description": "Periodic status update from worker to supervisor",
+      "fields": {
+        "message_id": { "type": "string", "required": true },
+        "sender_id": { "type": "string", "required": true },
+        "target_id": { "type": "string", "required": true },
+        "message_type": { "type": "string", "enum": ["status_update"], "required": true },
+        "timestamp": { "type": "string", "format": "date-time", "required": true },
+        "payload": {
+          "type": "object",
+          "required": ["task_id", "progress"],
+          "properties": {
+            "task_id": { "type": "string" },
+            "progress": { "type": "number", "minimum": 0, "maximum": 1 },
+            "current_step": { "type": "string" },
+            "blockers": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "query": {
+      "description": "Query another agent for information or clarification",
+      "fields": {
+        "message_id": { "type": "string", "required": true },
+        "sender_id": { "type": "string", "required": true },
+        "target_id": { "type": "string", "required": true },
+        "message_type": { "type": "string", "enum": ["query"], "required": true },
+        "timestamp": { "type": "string", "format": "date-time", "required": true },
+        "payload": {
+          "type": "object",
+          "required": ["query"],
+          "properties": {
+            "query": { "type": "string" },
+            "context": { "type": "object" }
+          }
+        }
+      }
+    },
+    "query_response": {
+      "description": "Response to a query",
+      "fields": {
+        "message_id": { "type": "string", "required": true },
+        "sender_id": { "type": "string", "required": true },
+        "target_id": { "type": "string", "required": true },
+        "message_type": { "type": "string", "enum": ["query_response"], "required": true },
+        "timestamp": { "type": "string", "format": "date-time", "required": true },
+        "in_response_to": { "type": "string", "required": true },
+        "payload": {
+          "type": "object",
+          "required": ["response"],
+          "properties": {
+            "response": { "type": "string" },
+            "confidence": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] }
+          }
+        }
+      }
+    },
+    "coordinating": {
+      "description": "Coordination message (sync point, dependency resolution)",
+      "fields": {
+        "message_id": { "type": "string", "required": true },
+        "sender_id": { "type": "string", "required": true },
+        "target_id": { "type": "string", "enum": ["all", "supervisor", "specific_agent"], "required": true },
+        "message_type": { "type": "string", "enum": ["coordinating"], "required": true },
+        "timestamp": { "type": "string", "format": "date-time", "required": true },
+        "payload": {
+          "type": "object",
+          "required": ["action"],
+          "properties": {
+            "action": { "type": "string", "enum": ["sync", "dependency_met", "wave_complete", "phase_complete"] },
+            "details": { "type": "object" }
+          }
+        }
+      }
+    }
+  },
+  "transport": {
+    "protocol": "streamable-http",
+    "encoding": "json",
+    "endpoints": {
+      "send_message": "POST /a2a/message",
+      "get_messages": "GET /a2a/messages/{agent_id}",
+      "register_agent": "POST /a2a/register",
+      "list_agents": "GET /a2a/agents"
+    }
+  },
+  "agent_discovery": {
+    "registry_file": ".agent/agents/registry/agent-registry.json",
+    "heartbeat_interval_seconds": 60,
+    "stale_timeout_seconds": 300
+  }
+}

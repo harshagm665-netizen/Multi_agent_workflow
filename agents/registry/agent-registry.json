@@ -1,0 +1,93 @@
+{
+  "version": "1.0.0",
+  "description": "Agent registry for A2A communication — tracks all available agent roles and capabilities",
+  "agents": [
+    {
+      "id": "supervisor-v1",
+      "name": "Supervisor Agent",
+      "role": "supervisor",
+      "description": "Coordinates worker agents, aggregates results, resolves conflicts",
+      "capabilities": ["task_delegation", "result_aggregation", "conflict_resolution"],
+      "topology": ["supervisor", "hierarchical"],
+      "model_preference": "claude-4-5-sonnet",
+      "status": "available"
+    },
+    {
+      "id": "optimist-v1",
+      "name": "Optimistic Reviewer",
+      "role": "optimist",
+      "description": "Identifies strengths, validates assumptions, highlights positive signals",
+      "capabilities": ["strength_analysis", "assumption_validation"],
+      "topology": ["debate"],
+      "model_preference": "claude-4-5-haiku",
+      "status": "available"
+    },
+    {
+      "id": "pessimist-v1",
+      "name": "Pessimistic Reviewer",
+      "role": "pessimist",
+      "description": "Identifies flaws, risks, and invalid assumptions",
+      "capabilities": ["risk_analysis", "failure_mode_analysis"],
+      "topology": ["debate"],
+      "model_preference": "claude-4-5-haiku",
+      "status": "available"
+    },
+    {
+      "id": "technical-v1",
+      "name": "Technical Reviewer",
+      "role": "technical",
+      "description": "Analyzes implementation gaps, performance, architecture",
+      "capabilities": ["code_review", "architecture_review", "performance_analysis"],
+      "topology": ["debate", "sequential"],
+      "model_preference": "claude-4-5-sonnet",
+      "status": "available"
+    },
+    {
+      "id": "security-v1",
+      "name": "Security Reviewer",
+      "role": "security",
+      "description": "Identifies vulnerabilities, threat vectors, compliance issues",
+      "capabilities": ["vulnerability_scan", "threat_modeling", "compliance_check"],
+      "topology": ["debate"],
+      "model_preference": "claude-4-opus",
+      "status": "available"
+    },
+    {
+      "id": "market-v1",
+      "name": "Market Reviewer",
+      "role": "market",
+      "description": "Analyzes competitive landscape, business model, GTM risks",
+      "capabilities": ["competitive_analysis", "market_sizing", "business_model_review"],
+      "topology": ["debate"],
+      "model_preference": "claude-4-5-haiku",
+      "status": "available"
+    },
+    {
+      "id": "arbitrator-v1",
+      "name": "Arbitrator Agent",
+      "role": "arbitrator",
+      "description": "Reconciles divergent agent perspectives into consensus",
+      "capabilities": ["consensus_building", "conflict_reconciliation"],
+      "topology": ["debate", "hierarchical"],
+      "model_preference": "claude-4-5-sonnet",
+      "status": "available"
+    },
+    {
+      "id": "critic-v1",
+      "name": "Critic Agent",
+      "role": "critic",
+      "description": "Provides critical feedback on solutions and proposals",
+      "capabilities": ["critical_analysis", "gap_identification"],
+      "topology": ["debate", "sequential"],
+      "model_preference": "claude-4-5-sonnet",
+      "status": "available"
+    }
+  ],
+  "default_topology_mappings": {
+    "sequential": ["technical-v1"],
+    "supervisor": ["supervisor-v1", "technical-v1", "security-v1"],
+    "debate_3": ["optimist-v1", "pessimist-v1", "technical-v1"],
+    "debate_5": ["optimist-v1", "pessimist-v1", "technical-v1", "security-v1", "market-v1"],
+    "hierarchical": ["supervisor-v1", "arbitrator-v1", "technical-v1", "security-v1"]
+  }
+}

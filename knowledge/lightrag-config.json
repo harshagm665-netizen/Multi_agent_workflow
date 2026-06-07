@@ -1,0 +1,32 @@
+{
+  "version": "2.0.0",
+  "engine": "lightrag",
+  "storage_backend": "json",
+  "vector_dimension": 1024,
+  "embedding_model": "BAAI/bge-m3",
+  "chunking": {
+    "strategy": "recursive",
+    "chunk_size": 512,
+    "chunk_overlap": 64
+  },
+  "role_specific_llms": {
+    "extract": { "model": "gpt-5-mini", "description": "Entity/relation extraction — fast, cheap" },
+    "query": { "model": "claude-4-5-sonnet", "description": "Answer synthesis" },
+    "keywords": { "model": "claude-4-5-haiku", "description": "Keyword generation" }
+  },
+  "indexing": {
+    "auto_index_on_phase_complete": true,
+    "include_file_patterns": ["**/*.py", "**/*.js", "**/*.ts", "**/*.md", "**/*.json", "**/*.yaml"],
+    "exclude_patterns": ["**/node_modules/**", "**/.git/**", "**/__pycache__/**", "**/.agent/**"],
+    "max_file_size_bytes": 100000
+  },
+  "retrieval": {
+    "mode": "hybrid",
+    "top_k": 10,
+    "rerank": true,
+    "reranker_model": "BAAI/bge-reranker-v2-m3"
+  },
+  "paths": {
+    "semantic_memory_dir": ".agent/knowledge/semantic-memory/"
+  }
+}

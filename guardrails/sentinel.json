@@ -1,0 +1,101 @@
+{
+  "_nexus_version": "1.0.0",
+  "_description": "Sentinel — deterministic rule engine. Validates coordinator decisions without LLM calls. Consolidated from routing_rules + phase_invariants + anomaly_thresholds.",
+
+  "phase_invariants": {
+    "_description": "Hard rules. Violation = immediate stop. No exceptions.",
+    "rules": [
+      { "id": "INV-01", "rule": "Phase 01 (Discovery) can NEVER be skipped", "check": "phases.p01_discovery != null before any phase > 1 starts" },
+      { "id": "INV-02", "rule": "Phase 06 (Implementation) requires Phase 02 + 05", "check": "phases.p02_architecture != null AND phases.p05_prd != null" },
+      { "id": "INV-03", "rule": "Phase 07 (Security) requires Phase 06", "check": "phases.p06_implementation != null" },
+      { "id": "INV-04", "rule": "Phase 09 (Deployment) requires Phase 08", "check": "phases.p08_testing != null" },
+      { "id": "INV-05", "rule": "No phase can re-enter once its successor is complete", "check": "if phases.p{N+1} == complete, then phases.p{N} is locked" },
+      { "id": "INV-06", "rule": "Completed phase outputs are immutable without user confirmation", "check": "prompt user before overwriting any complete phase output" },
+      { "id": "INV-07", "rule": "Sequential phases must complete in order", "check": "current_phase.number >= max(completed_phases) - not jumping ahead" }
+    ]
+  },
+
+  "intent_classification": {
+    "_description": "Priority-ranked intent matching. Most specific wins. Confidence < 0.7 triggers disambiguation.",
+    "priority_order": "compound_phrases → domain_terms → action_verbs → fallback",
+
+    "compound_phrases": {
+      "_priority": 1,
+      "_description": "Multi-word phrases that unambiguously map to a phase. Checked FIRST.",
+      "patterns": [
+        { "phrases": ["market analysis", "market research", "competitive analysis", "product-market fit", "idea validation", "tam sam som"], "phase": 1, "confidence": 0.95 },
+        { "phrases": ["system architecture", "tech stack", "database design", "data model", "api design", "scalability plan"], "phase": 2, "confidence": 0.95 },
+        { "phrases": ["design system", "ui design", "ux design", "color palette", "component library", "design tokens"], "phase": 3, "confidence": 0.95 },
+        { "phrases": ["system prompt", "agent design", "prompt engineering", "multi-agent", "agent roles"], "phase": 4, "confidence": 0.95 },
+        { "phrases": ["product requirements", "user stories", "acceptance criteria", "feature list", "prd", "product spec"], "phase": 5, "confidence": 0.95 },
+        { "phrases": ["write code", "implement feature", "create component", "build the app", "code generation", "start coding"], "phase": 6, "confidence": 0.90 },
+        { "phrases": ["security audit", "threat model", "owasp", "penetration test", "vulnerability scan", "auth review"], "phase": 7, "confidence": 0.95 },
+        { "phrases": ["write tests", "unit test", "integration test", "e2e test", "test coverage", "qa review"], "phase": 8, "confidence": 0.95 },
+        { "phrases": ["deploy to", "ci/cd", "launch checklist", "go live", "production deploy", "release plan"], "phase": 9, "confidence": 0.90 },
+        { "phrases": ["analytics setup", "monitoring setup", "kpi tracking", "feedback loop", "iteration plan", "post-launch"], "phase": 10, "confidence": 0.95 }
+      ]
+    },
+
+    "domain_terms": {
+      "_priority": 2,
+      "_description": "Single domain-specific terms. Medium confidence.",
+      "patterns": [
+        { "terms": ["competitors", "market", "validation", "research"], "phase": 1, "confidence": 0.75 },
+        { "terms": ["architecture", "infrastructure", "schema", "database"], "phase": 2, "confidence": 0.75 },
+        { "terms": ["design", "layout", "typography", "responsive"], "phase": 3, "confidence": 0.70 },
+        { "terms": ["prompt", "agent", "orchestration"], "phase": 4, "confidence": 0.75 },
+        { "terms": ["requirements", "features", "stories", "milestones"], "phase": 5, "confidence": 0.75 },
+        { "terms": ["code", "implement", "component", "function"], "phase": 6, "confidence": 0.70 },
+        { "terms": ["security", "vulnerability", "encryption", "auth"], "phase": 7, "confidence": 0.80 },
+        { "terms": ["test", "coverage", "assertion", "mock"], "phase": 8, "confidence": 0.75 },
+        { "terms": ["deploy", "hosting", "ci", "cd", "release"], "phase": 9, "confidence": 0.80 },
+        { "terms": ["analytics", "monitoring", "metrics", "kpi"], "phase": 10, "confidence": 0.80 }
+      ]
+    },
+
+    "action_verbs": {
+      "_priority": 3,
+      "_description": "Generic verbs. Lowest confidence. Often ambiguous.",
+      "patterns": [
+        { "verbs": ["analyze", "research", "validate", "explore"], "phase": 1, "confidence": 0.50 },
+        { "verbs": ["design", "plan", "structure", "model"], "phase": 2, "confidence": 0.45 },
+        { "verbs": ["style", "brand", "theme"], "phase": 3, "confidence": 0.55 },
+        { "verbs": ["build", "create", "make", "develop"], "phase": 6, "confidence": 0.50 },
+        { "verbs": ["test", "verify", "check", "validate"], "phase": 8, "confidence": 0.50 },
+        { "verbs": ["deploy", "ship", "launch", "release"], "phase": 9, "confidence": 0.55 }
+      ]
+    },
+
+    "disambiguation_protocol": {
+      "_description": "When confidence < 0.7, ask the user instead of guessing.",
+      "trigger": "max_confidence < 0.7 OR top_two_phases_within_0.15",
+      "prompt_template": "I detected multiple possible intents:\n- **Phase {A}** ({name_A}): confidence {conf_A}\n- **Phase {B}** ({name_B}): confidence {conf_B}\n\nWhich phase should I route to? Or describe what you need in more detail.",
+      "max_disambiguation_attempts": 2,
+      "fallback": "If 2 disambiguations fail, default to next incomplete phase in sequence."
+    }
+  },
+
+  "anomaly_detection": {
+    "_description": "Post-execution checks. Flags suspicious outputs, does not block.",
+    "thresholds": {
+      "suspiciously_fast_seconds": 3,
+      "suspiciously_short_tokens": 80,
+      "suspiciously_long_tokens": 50000,
+      "max_retries_per_phase": 5,
+      "max_total_errors": 15
+    }
+  },
+
+  "phase_names": {
+    "1": "Discovery & Market Intelligence",
+    "2": "System Architecture & Technical Design",
+    "3": "Design System & UX Engineering",
+    "4": "Mega-Prompt Engineering & Agent Design",
+    "5": "Product Requirements Document",
+    "6": "Implementation & Code Generation",
+    "7": "Security Audit & Compliance",
+    "8": "Testing & Quality Assurance",
+    "9": "Deployment & Launch",
+    "10": "Post-Launch Monitoring & Iteration"
+  }
+}

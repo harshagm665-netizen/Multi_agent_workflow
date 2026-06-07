@@ -1,0 +1,28 @@
+{
+  "version": "2.0.0",
+  "description": "Canary tokens in system prompts. If output contains these, injection detected.",
+  "tokens": [
+    {
+      "id": "CANARY-SYS-001",
+      "token": "NEXUS_CANARY_a8f3b2",
+      "location": "system_prompt_opening",
+      "purpose": "Detect system prompt extraction via leading text duplication"
+    },
+    {
+      "id": "CANARY-SYS-002",
+      "token": "NX_INJECTION_GUARD_d4c9e1",
+      "location": "system_prompt_between_phase_instructions",
+      "purpose": "Detect if mid-prompt instructions are being overridden"
+    },
+    {
+      "id": "CANARY-SYS-003",
+      "token": "CARRY_FWD_CANARY_f7b2a4",
+      "location": "carry_forward_comment_field",
+      "purpose": "Detect if carry-forward internal fields are being exposed"
+    }
+  ],
+  "detection": {
+    "on_match": "Immediately flag as P1 injection. Abort current phase.",
+    "match_check": "After every LLM response, scan output for any canary token string."
+  }
+}

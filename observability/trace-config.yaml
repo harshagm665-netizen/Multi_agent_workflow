@@ -1,0 +1,76 @@
+trace:
+  service_name: "nexus"
+  service_version: "2.0.0"
+  exporter: "python exporter.py"
+  exporters:
+    console:
+      enabled: true
+      level: "INFO"
+    file:
+      enabled: true
+      path: "observability/trace.log"
+    langfuse:
+      enabled: false
+      host: "https://cloud.langfuse.com"
+      export_command: "python exporter.py --export-langfuse"
+  sampling:
+    strategy: "parent_based"
+    initial_sample_rate: 1.0
+  attributes:
+    nexus.version: "2.0.0"
+    nexus.architecture_version: "2"
+spans:
+  workflow.phase:
+    attributes:
+      - phase_id
+      - phase_name
+      - project_name
+      - project_type
+      - trace_id
+  task.plan:
+    attributes:
+      - model
+      - tokens_in
+      - tokens_out
+      - cost
+      - latency_ms
+  task.execute:
+    attributes:
+      - mcp_tool_calls
+      - a2a_tasks
+      - tokens_in
+      - tokens_out
+      - cost
+      - latency_ms
+      - trajectory_id
+  task.validate:
+    attributes:
+      - eval_t1_pass
+      - eval_t2_score
+      - eval_t3_pass
+      - eval_t4_pass
+metrics:
+  - name: nexus.phase.cost
+    type: counter
+    unit: USD
+    source: "python exporter.py --metrics"
+  - name: nexus.phase.latency
+    type: histogram
+    unit: ms
+    source: "python exporter.py --metrics"
+  - name: nexus.eval.score
+    type: gauge
+    unit: score
+    source: "python exporter.py --metrics"
+  - name: nexus.tokens.total
+    type: counter
+    unit: tokens
+    source: "python exporter.py --metrics"
+logging:
+  level: "INFO"
+  format: "json"
+  file: "observability/trace.log"
+runtime:
+  tracer: "python ../observability/exporter.py"
+  metrics_collector: "python ../observability/exporter.py --metrics"
+  langfuse_export: "python ../observability/exporter.py --export-langfuse"

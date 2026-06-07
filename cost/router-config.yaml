@@ -1,0 +1,48 @@
+default_profile: "balanced"
+profiles:
+  economy:
+    plan_model: claude-4-5-haiku
+    execute_model: gpt-5-mini
+    reflect_model: claude-4-5-haiku
+    ttc_tier: "economy"
+    description: "Best-effort, minimal cost. Use for personal projects."
+  balanced:
+    plan_model: claude-4-5-sonnet
+    execute_model: claude-4-5-sonnet
+    reflect_model: claude-4-5-haiku
+    ttc_tier: "standard"
+    description: "Good quality at reasonable cost. Default."
+  premium:
+    plan_model: claude-4-opus
+    execute_model: claude-4-5-sonnet
+    reflect_model: claude-4-5-sonnet
+    ttc_tier: "high"
+    description: "Maximum quality for critical projects."
+routing_rules:
+  - task_type: "code_generation"
+    profile: "balanced"
+    complexity_overrides:
+      high: "premium"
+      low: "economy"
+  - task_type: "architecture_design"
+    profile: "premium"
+  - task_type: "security_review"
+    profile: "premium"
+  - task_type: "testing"
+    profile: "economy"
+  - task_type: "documentation"
+    profile: "economy"
+complexity_detection:
+  method: "classifier_model"
+  classifier: claude-4-5-haiku
+  signal: "margin_between_top2"
+  thresholds:
+    easy:
+      margin: 0.4
+      profile_override: "economy"
+    medium:
+      margin: 0.2
+      profile_override: null
+    hard:
+      margin: 0.0
+      profile_override: "premium"
