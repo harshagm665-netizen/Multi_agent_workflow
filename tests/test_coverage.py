@@ -404,7 +404,7 @@ class TestCLI:
     def test_validate_depth_too_low(self):
         from cli import _validate_depth
         with pytest.raises(SystemExit):
-            _validate_depth(0)
+            _validate_depth(-1)
 
     def test_validate_depth_too_high(self):
         from cli import _validate_depth

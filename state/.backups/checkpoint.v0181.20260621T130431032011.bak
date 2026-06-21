@@ -1,0 +1,190 @@
+{
+  "composition_tree": {
+    "problem_statement": "depth test",
+    "depth_level": 2,
+    "research_direction": null,
+    "papers_consulted": [],
+    "execution_order": [
+      "cmp-a",
+      "root"
+    ],
+    "total_components": 2,
+    "total_estimated_tokens": 5000,
+    "root": {
+      "id": "root",
+      "name": "Root",
+      "description": "depth test",
+      "interface": {
+        "provides": [
+          "output_a"
+        ],
+        "requires": [],
+        "preconditions": [],
+        "postconditions": [],
+        "invariants": []
+      },
+      "depth_level": 2,
+      "estimated_complexity": 2,
+      "estimated_tokens": 1000,
+      "children": [
+        {
+          "id": "cmp-a",
+          "name": "Component A",
+          "description": "Test component",
+          "interface": {
+            "provides": [
+              "output_a"
+            ],
+            "requires": [],
+            "preconditions": [],
+            "postconditions": [],
+            "invariants": []
+          },
+          "depth_level": 2,
+          "estimated_complexity": 2,
+          "estimated_tokens": 4000,
+          "children": []
+        }
+      ]
+    }
+  },
+  "_meta": {
+    "version": 61,
+    "updated_at": "2026-06-21T13:04:31.031676+00:00"
+  },
+  "executor_checkpoint": {
+    "completed": [
+      "cmp-a",
+      "cmp-b"
+    ],
+    "outputs": {
+      "cmp-a": "cached_output",
+      "cmp-b": "def handler(): return 'ok'"
+    },
+    "timestamp": "2026-06-21T13:03:40.214738+00:00"
+  },
+  "pipeline_results": {
+    "problem": "depth test",
+    "depth_level": 2,
+    "tree": {
+      "problem_statement": "depth test",
+      "depth_level": 2,
+      "research_direction": null,
+      "papers_consulted": [],
+      "execution_order": [
+        "cmp-a",
+        "root"
+      ],
+      "total_components": 2,
+      "total_estimated_tokens": 5000,
+      "root": {
+        "id": "root",
+        "name": "Root",
+        "description": "depth test",
+        "interface": {
+          "provides": [
+            "output_a"
+          ],
+          "requires": [],
+          "preconditions": [],
+          "postconditions": [],
+          "invariants": []
+        },
+        "depth_level": 2,
+        "estimated_complexity": 2,
+        "estimated_tokens": 1000,
+        "children": [
+          {
+            "id": "cmp-a",
+            "name": "Component A",
+            "description": "Test component",
+            "interface": {
+              "provides": [
+                "output_a"
+              ],
+              "requires": [],
+              "preconditions": [],
+              "postconditions": [],
+              "invariants": []
+            },
+            "depth_level": 2,
+            "estimated_complexity": 2,
+            "estimated_tokens": 4000,
+            "children": []
+          }
+        ]
+      }
+    },
+    "execution_summary": {
+      "total_components": 0,
+      "passed": 0,
+      "failed": 0,
+      "pass_rate": 0,
+      "avg_pie_score": 0.0,
+      "log": [],
+      "verification_results": {}
+    },
+    "verification": {
+      "cmp-a": {
+        "component": {
+          "passed": true,
+          "score": 1.0,
+          "preconditions_met": [],
+          "preconditions_failed": [],
+          "postconditions_met": [],
+          "postconditions_failed": [],
+          "invariants_met": [],
+          "invariants_failed": [],
+          "integration_ok": [],
+          "integration_failed": []
+        },
+        "integration": {
+          "passed": true,
+          "score": 1.0,
+          "preconditions_met": [],
+          "preconditions_failed": [],
+          "postconditions_met": [],
+          "postconditions_failed": [],
+          "invariants_met": [],
+          "invariants_failed": [],
+          "integration_ok": [],
+          "integration_failed": []
+        },
+        "overall_pass": true,
+        "overall_score": 1.0
+      }
+    },
+    "component_outputs": {
+      "cmp-a": "cached_output",
+      "cmp-b": "def handler(): return 'ok'"
+    },
+    "log": [
+      {
+        "phase": "decomposition",
+        "components": 2,
+        "execution_order": [
+          "cmp-a",
+          "root"
+        ],
+        "depth_level": 2
+      },
+      {
+        "phase": "execution",
+        "total_components": 0,
+        "passed": 0,
+        "failed": 0,
+        "pass_rate": 0,
+        "avg_pie_score": 0.0,
+        "log": [],
+        "verification_results": {}
+      },
+      {
+        "phase": "verification",
+        "components_verified": 1,
+        "passed": 1,
+        "failed": 0
+      }
+    ],
+    "overall_pass": true
+  }
+}

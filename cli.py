@@ -19,6 +19,12 @@ from llm import LLMClient, ProviderType
 from orchestration import FractalOrchestrator
 from state import StateStore
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -54,8 +60,8 @@ def _get_state() -> StateStore:
 def _validate_depth(depth) -> Optional[int]:
     if depth is None:
         return None
-    if not isinstance(depth, int) or depth < 1 or depth > 4:
-        print("ERROR: --depth must be an integer between 1 and 4", file=sys.stderr)
+    if not isinstance(depth, int) or depth < 0 or depth > 3:
+        print("ERROR: --depth must be an integer between 0 and 3", file=sys.stderr)
         sys.exit(1)
     return depth
 
@@ -115,7 +121,9 @@ def cmd_execute(args: argparse.Namespace) -> None:
 
     logger.info(f"Resuming/executing: {args.problem}")
     t0 = time.time()
-    orch.tree = saved.get("composition_tree")
+    from core.decomposer import CompositionTree
+    tree_dict = saved.get("composition_tree")
+    orch.tree = CompositionTree.from_dict(tree_dict) if tree_dict else None
     
     from core.executor import ComponentExecutor
     orch.executor = ComponentExecutor(tree=orch.tree, llm=llm, state_store=state)
@@ -144,18 +152,29 @@ def cmd_verify(args: argparse.Namespace) -> None:
         sys.exit(1)
 
     t0 = time.time()
-    orch.tree = saved.get("composition_tree")
+    from core.decomposer import CompositionTree
+    tree_dict = saved.get("composition_tree")
+    orch.tree = CompositionTree.from_dict(tree_dict) if tree_dict else None
     
     from core.verifier import CompositionVerifier
     orch.verifier = CompositionVerifier(tree=orch.tree, llm=llm)
     
     # We need the execution outputs to verify
     execution_summary = saved.get("pipeline_results", {}).get("execution_summary", {})
-    if not execution_summary:
+    outputs = execution_summary.get("outputs", {})
+    if not execution_summary and not outputs:
+        # Check if they are stored in the execution_summary of fractal_orchestrator
+        execution_summary = saved.get("execution_summary", {})
+        outputs = execution_summary.get("outputs", {})
+    
+    if not outputs and hasattr(orch, "executor") and orch.executor:
+        outputs = orch.executor.outputs
+
+    if not outputs:
         logger.error("No execution summary found. Run execute first.")
         sys.exit(1)
         
-    outputs = orch.verifier.verify_full_composition(orch.executor.outputs if hasattr(orch, "executor") and orch.executor else {})
+    verification_results = orch.verifier.verify_full_composition(outputs)
     elapsed = time.time() - t0
     
     print(f"VERIFICATION COMPLETE in {elapsed:.1f}s")
@@ -181,7 +200,7 @@ def _print_summary(results: dict, elapsed: float) -> None:
 
 def _add_depth_arg(parser) -> None:
     parser.add_argument("--depth", type=int, default=None,
-                        help="Force decomposition depth (1-4)")
+                        help="Force decomposition depth (0-3)")
 
 
 def _add_context_arg(parser) -> None:

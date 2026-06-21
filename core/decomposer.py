@@ -72,6 +72,16 @@ class InterfaceContract:
             "invariants": self.invariants,
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "InterfaceContract":
+        return cls(
+            provides=data.get("provides", []),
+            requires=data.get("requires", []),
+            preconditions=data.get("preconditions", []),
+            postconditions=data.get("postconditions", []),
+            invariants=data.get("invariants", []),
+        )
+
 
 @dataclass
 class ComponentNode:
@@ -90,6 +100,20 @@ class ComponentNode:
     estimated_tokens: int
     children: list["ComponentNode"] = field(default_factory=list)
     parent_id: Optional[str] = None
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "ComponentNode":
+        return cls(
+            id=data["id"],
+            name=data["name"],
+            description=data["description"],
+            interface=InterfaceContract.from_dict(data["interface"]),
+            depth_level=data["depth_level"],
+            estimated_complexity=data["estimated_complexity"],
+            estimated_tokens=data["estimated_tokens"],
+            children=[cls.from_dict(c) for c in data.get("children", [])],
+            parent_id=data.get("parent_id")
+        )
 
 
 @dataclass
@@ -145,6 +169,18 @@ class CompositionTree:
             ),
             "root": node_to_dict(self.root),
         }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> "CompositionTree":
+        return cls(
+            root=ComponentNode.from_dict(data["root"]),
+            execution_order=data.get("execution_order", []),
+            depth_level=DepthLevel(data.get("depth_level", 1)),
+            token_budget=data.get("total_estimated_tokens", 35000),
+            problem_statement=data.get("problem_statement", ""),
+            research_direction=data.get("research_direction"),
+            papers_consulted=data.get("papers_consulted", []),
+        )
 
 
 _DECODE_PROMPT_SYSTEM = "You are an expert software architect decomposing systems into self-contained components with explicit interfaces."
