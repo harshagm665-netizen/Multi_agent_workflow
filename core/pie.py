@@ -142,7 +142,7 @@ class ProductionIntuitionEngine:
         for pattern, msg in risky_patterns:
             matches = list(re.finditer(pattern, code))
             try_blocks = len(re.findall(r'\btry\b', code))
-            if len(matches) > try_blocks + 1:
+            if len(matches) > try_blocks:
                 findings.append(PIEFinding(
                     "ERR-002", "WARN", msg,
                     suggestion="Wrap in try/except or use a context manager"
@@ -164,14 +164,15 @@ class ProductionIntuitionEngine:
 
     def _check_print_statements(self, code: str) -> list[PIEFinding]:
         """Check for print statements (should use logging)."""
+        findings = []
         for match in re.finditer(r'^\s*print\s*\(', code, re.MULTILINE):
             line = code[:match.start()].count("\n") + 1
-            return [PIEFinding(
+            findings.append(PIEFinding(
                 "LOGGING-001", "INFO",
                 "Print statement instead of logging",
                 line, "Use logger.info() or logger.debug() instead"
-            )]
-        return []
+            ))
+        return findings
 
     def _check_todo_comments(self, code: str) -> list[PIEFinding]:
         """Check for TODO and FIXME comments."""

@@ -94,9 +94,11 @@ class StateStore:
         self._lock = threading.Lock()
         self._cache: Optional[dict[str, Any]] = None
         self._cache_valid = False
+        self._cache_mtime = 0.0
 
     def read(self, force: bool = False) -> dict[str, Any]:
-        if self._cache_valid and not force:
+        current_mtime = self.path.stat().st_mtime if self.path.exists() else 0.0
+        if self._cache_valid and not force and self._cache_mtime == current_mtime:
             return self._cache
 
         raw = self._writer.read()
@@ -120,6 +122,7 @@ class StateStore:
 
         self._cache = data
         self._cache_valid = True
+        self._cache_mtime = self.path.stat().st_mtime if self.path.exists() else 0.0
         return data
 
     def write(self, data: dict[str, Any]) -> None:
@@ -143,6 +146,7 @@ class StateStore:
 
         self._cache = data
         self._cache_valid = True
+        self._cache_mtime = self.path.stat().st_mtime if self.path.exists() else 0.0
 
     def _create_backup(self, raw: str) -> None:
         self.backup_dir.mkdir(parents=True, exist_ok=True)

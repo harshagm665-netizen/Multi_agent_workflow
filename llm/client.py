@@ -85,27 +85,11 @@ class LLMClient:
         NEXUS_LLM_MODEL     (default depends on provider)
     """
 
-    _instance = None
-
-    def __new__(cls, *args, **kwargs):
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
-
     def __init__(self, api_key: Optional[str] = None,
                  provider: Optional[ProviderType] = None,
                  default_model: Optional[str] = None):
-        if hasattr(self, "_initialized"):
-            return
-        self._initialized = True
         self._pricing: dict[str, dict[str, float]] = {}
         self._load_pricing()
-
-        api_key = (api_key
-                   or os.environ.get("ANTHROPIC_API_KEY")
-                   or os.environ.get("OPENAI_API_KEY")
-                   or os.environ.get("XAI_API_KEY")
-                   or os.environ.get("GROQ_API_KEY"))
 
         provider_str = provider or os.environ.get("NEXUS_LLM_PROVIDER", "anthropic")
 
@@ -127,7 +111,7 @@ class LLMClient:
             default_model or env_model or "claude-4-5-sonnet-20250514"
         )
 
-        self._api_key = api_key
+        self._explicit_api_key = api_key
         self._anthropic_client = None
         self._openai_client = None
         self._compat_base_urls = {
@@ -162,7 +146,7 @@ class LLMClient:
                   provider: Optional[ProviderType] = None,
                   default_model: Optional[str] = None) -> None:
         if api_key:
-            self._api_key = api_key
+            self._explicit_api_key = api_key
             self._anthropic_client = None
             self._openai_client = None
         if provider:
@@ -189,6 +173,12 @@ class LLMClient:
             return ModelProvider(ProviderType.GROQ, model_name, inp, out)
         return ModelProvider(self.provider, model_name, inp, out)
 
+    def _get_api_key(self, provider: ProviderType) -> Optional[str]:
+        if self._explicit_api_key:
+            return self._explicit_api_key
+        env_var = f"{provider.value.upper()}_API_KEY"
+        return os.environ.get(env_var)
+
     def _ensure_anthropic(self):
         if self._anthropic_client is not None:
             return
@@ -199,12 +189,13 @@ class LLMClient:
                 "anthropic package not installed. Run: pip install anthropic",
                 retryable=False,
             )
-        if not self._api_key:
+        api_key = self._get_api_key(ProviderType.ANTHROPIC)
+        if not api_key:
             raise LLMError(
                 "ANTHROPIC_API_KEY not set. Set it via env var or configure()",
                 retryable=False,
             )
-        self._anthropic_client = anthropic.Anthropic(api_key=self._api_key)
+        self._anthropic_client = anthropic.Anthropic(api_key=api_key)
 
     def _ensure_openai(self):
         if self._openai_client is not None:
@@ -216,12 +207,13 @@ class LLMClient:
                 "openai package not installed. Run: pip install openai",
                 retryable=False,
             )
-        if not self._api_key:
+        api_key = self._get_api_key(ProviderType.OPENAI)
+        if not api_key:
             raise LLMError(
                 "OPENAI_API_KEY not set. Set it via env var or configure()",
                 retryable=False,
             )
-        self._openai_client = openai.OpenAI(api_key=self._api_key)
+        self._openai_client = openai.OpenAI(api_key=api_key)
 
     def chat(
         self,
@@ -428,7 +420,7 @@ class LLMClient:
         env_var = f"{provider.value.upper()}_API_KEY"
         provider_label = provider.value.upper()
 
-        key = self._api_key or os.environ.get(env_var)
+        key = self._get_api_key(provider)
         if not key:
             raise LLMError(
                 f"{env_var} not set. Set it via env var or configure()",
@@ -590,16 +582,15 @@ class LLMClient:
             )
             system_prompt += schema_hint
 
-        response = self.chat(
-            messages=messages,
-            model=model,
-            system=system_prompt or None,
-            json_mode=True,
-            temperature=0.0,
-            max_retries=max_retries,
-        )
-
         for attempt in range(max_retries + 1):
+            response = self.chat(
+                messages=messages,
+                model=model,
+                system=system_prompt or None,
+                json_mode=True,
+                temperature=0.0,
+                max_retries=max_retries,
+            )
             try:
                 return json.loads(response.content)
             except json.JSONDecodeError:
@@ -613,20 +604,13 @@ class LLMClient:
                         {"role": "assistant", "content": response.content},
                         {"role": "user", "content": retry_msg},
                     ]
-                    response = self.chat(
-                        messages=messages,
-                        model=model,
-                        system=system_prompt or None,
-                        json_mode=True,
-                        temperature=0.0,
-                    )
                     continue
                 raise LLMError(
                     f"Failed to parse structured output as JSON after {max_retries} retries",
                     retryable=False,
                 )
 
-        return json.loads(response.content)
+        raise LLMError("Unreachable")
 
     def total_cost(self) -> float:
         return round(self._total_cost, 6)

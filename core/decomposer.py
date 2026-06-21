@@ -426,6 +426,8 @@ class FractalDecomposer:
                         is_root=False,
                     )
                     if sub.children:
+                        for gc in sub.children:
+                            gc.parent_id = child.id
                         child.children = sub.children
 
         estimated_tokens = min(
@@ -437,7 +439,7 @@ class FractalDecomposer:
             id=component_id,
             name=name,
             description=description,
-            interface=self._build_interface(problem, context),
+            interface=self._build_interface(children, problem, context),
             depth_level=int(depth),
             estimated_complexity=complexity if not children else max(
                 c.estimated_complexity for c in children
@@ -557,18 +559,35 @@ class FractalDecomposer:
             if missing:
                 logger.warning(f"LLM execution_order missing components: {missing}")
 
+            def get_order_index(c: ComponentNode):
+                try:
+                    return llm_order.index(c.id)
+                except ValueError:
+                    return len(llm_order)
+            
+            children.sort(key=get_order_index)
+
         return children
 
-    def _build_interface(self, problem: str, context: str) -> InterfaceContract:
-        """Build an empty interface for non-leaf nodes.
+    def _build_interface(self, children: list[ComponentNode], problem: str, context: str) -> InterfaceContract:
+        """Build an interface for non-leaf nodes by aggregating children.
 
         Leaf nodes get their contracts from the LLM in _decompose_children.
-        Non-leaf nodes (like Root) don't need meaningful contracts since
-        they are aggregates.
         """
+        provides = []
+        requires = []
+        if children:
+            for c in children:
+                provides.extend(c.interface.provides)
+                requires.extend(c.interface.requires)
+            
+            # Remove requires that are provided by other children
+            provides_set = set(provides)
+            requires = [r for r in requires if r not in provides_set]
+
         return InterfaceContract(
-            provides=[],
-            requires=[],
+            provides=list(set(provides)),
+            requires=list(set(requires)),
             preconditions=[],
             postconditions=[],
             invariants=[],

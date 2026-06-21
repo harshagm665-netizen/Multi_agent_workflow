@@ -161,10 +161,7 @@ class ComponentExecutor:
 
     def _find_node(self, component_id: str) -> Optional[ComponentNode]:
         """Look up a component node by ID using the cached node map."""
-        for node in self.tree.flatten():
-            if node.id == component_id:
-                return node
-        return None
+        return self.tca._node_map.get(component_id)
 
     def _format_interface(self, node: ComponentNode) -> str:
         """Format a component's interface contract as a readable string."""

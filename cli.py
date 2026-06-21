@@ -28,7 +28,18 @@ logger = logging.getLogger("nexus.cli")
 
 
 def _get_api_key() -> Optional[str]:
-    return os.environ.get("NEXUS_API_KEY")
+    # Look for any known api key
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        key = os.environ.get("OPENAI_API_KEY")
+    if not key:
+        key = os.environ.get("NEXUS_API_KEY")
+    if not key:
+        print("ERROR: API key not found in environment. Set GROQ_API_KEY or NEXUS_API_KEY.", file=sys.stderr)
+        sys.exit(1)
+    return key
 
 
 def _get_llm() -> LLMClient:
@@ -107,18 +118,18 @@ def cmd_execute(args: argparse.Namespace) -> None:
     orch.tree = saved.get("composition_tree")
     
     from core.executor import ComponentExecutor
-    orch.executor = ComponentExecutor(llm=llm, state_store=state)
-    execution_summary = orch.executor.execute(orch.tree)
+    orch.executor = ComponentExecutor(tree=orch.tree, llm=llm, state_store=state)
+    execution_summary = orch.executor.run()
     
     elapsed = time.time() - t0
     
     results = {
         "problem_statement": args.problem,
         "depth_level": saved.get("depth_level"),
-        "composition_tree": orch.tree,
+        "composition_tree": orch.tree.to_dict() if orch.tree else None,
         "execution_summary": execution_summary,
     }
-    state.write("fractal_orchestrator", results)
+    state.set("fractal_orchestrator", results)
     _print_summary(results, elapsed)
 
 
@@ -136,7 +147,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
     orch.tree = saved.get("composition_tree")
     
     from core.verifier import CompositionVerifier
-    orch.verifier = CompositionVerifier(llm=llm)
+    orch.verifier = CompositionVerifier(tree=orch.tree, llm=llm)
     
     # We need the execution outputs to verify
     execution_summary = saved.get("pipeline_results", {}).get("execution_summary", {})
@@ -144,7 +155,7 @@ def cmd_verify(args: argparse.Namespace) -> None:
         logger.error("No execution summary found. Run execute first.")
         sys.exit(1)
         
-    outputs = orch.verifier.verify(orch.tree, orch.executor.outputs if hasattr(orch, "executor") and orch.executor else {})
+    outputs = orch.verifier.verify_full_composition(orch.executor.outputs if hasattr(orch, "executor") and orch.executor else {})
     elapsed = time.time() - t0
     
     print(f"VERIFICATION COMPLETE in {elapsed:.1f}s")

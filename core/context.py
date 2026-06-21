@@ -110,9 +110,25 @@ class TCAContextManager:
         if node.interface.requires:
             parts.append("=== PREREQUISITE OUTPUTS ===")
             for req in node.interface.requires:
-                prev_output = previous_outputs.get(req)
+                provider_id = None
+                provider_name = req
+                for cid, cnode in self._node_map.items():
+                    if req == cid or req in cnode.interface.provides:
+                        provider_id = cid
+                        provider_name = cnode.name
+                        break
+                if not provider_id:
+                    req_lower = req.lower()
+                    for cid, cnode in self._node_map.items():
+                        if any(req_lower in p.lower() for p in cnode.interface.provides) or req_lower in cnode.name.lower():
+                            provider_id = cid
+                            provider_name = cnode.name
+                            break
+                            
+                lookup_key = provider_id if provider_id else req
+                prev_output = previous_outputs.get(lookup_key)
                 if prev_output:
-                    parts.append(f"From {req}:")
+                    parts.append(f"From {provider_name} (providing '{req}'):")
                     parts.append(prev_output[:2000])
                     parts.append("")
             parts.append("")
@@ -132,7 +148,20 @@ class TCAContextManager:
         if node is None:
             return ""
 
-        neighbor_ids = list(node.interface.requires)
+        neighbor_ids = []
+        for req in node.interface.requires:
+            found = False
+            for cid, cnode in self._node_map.items():
+                if req == cid or req in cnode.interface.provides:
+                    neighbor_ids.append(cid)
+                    found = True
+                    break
+            if not found:
+                req_lower = req.lower()
+                for cid, cnode in self._node_map.items():
+                    if any(req_lower in p.lower() for p in cnode.interface.provides) or req_lower in cnode.name.lower():
+                        neighbor_ids.append(cid)
+                        break
         return self.tier2_contracts(neighbor_ids)
 
     def full_report(self) -> str:

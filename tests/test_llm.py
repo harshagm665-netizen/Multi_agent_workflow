@@ -54,7 +54,7 @@ class TestLLMClientConfig:
         }, clear=True):
             client = LLMClient()
             assert client.provider == ProviderType.GROQ
-            assert client._api_key == "gsk_test"
+            assert client._get_api_key(client.provider) == "gsk_test"
 
     def test_provider_from_arg(self):
         LLMClient._instance = None
@@ -92,21 +92,19 @@ class TestLLMClientConfig:
             "GROQ_API_KEY": "gq_key",
         }, clear=True):
             client = LLMClient()
-            assert client._api_key == "ant_key"
+            assert client._get_api_key(ProviderType.ANTHROPIC) == "ant_key"
 
     def test_empty_api_key_doesnt_crash(self):
         LLMClient._instance = None
         with patch.dict(os.environ, {}, clear=True):
             client = LLMClient()
-            assert client._api_key is None
+            assert client._get_api_key(client.provider) is None
 
 
-class TestLLMClientSingleton:
-    def test_singleton_returns_same_instance(self):
-        LLMClient._instance = None
+    def test_not_singleton_anymore(self):
         c1 = LLMClient(provider=ProviderType.ANTHROPIC, api_key="key1")
         c2 = LLMClient(provider=ProviderType.GROQ, api_key="key2")
-        assert c1 is c2
+        assert c1 is not c2
 
     def test_configure_updates_provider(self):
         LLMClient._instance = None
